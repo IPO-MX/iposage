@@ -1,0 +1,30 @@
+{
+  "name": "iposage",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "preview": "vite preview",
+    "build": "vite build",
+    "typecheck": "tsc --noEmit",
+    "prebuild": "node verify.mjs",
+    "postbuild": "node verify.mjs --dist"
+  },
+  "dependencies": {
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0",
+    "d3-scale": "^4.0.2",
+    "lucide-react": "^0.562.0"
+  },
+  "devDependencies": {
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "@types/d3-scale": "^4",
+    "@vitejs/plugin-react": "^5",
+    "vite": "^7.3.0",
+    "typescript": "~5.9.3",
+    "tailwindcss": "^4.1.0",
+    "@tailwindcss/vite": "^4.1.0"
+  }
+}

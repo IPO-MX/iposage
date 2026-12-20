@@ -1,0 +1,55 @@
+name: Publish research site
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: pages
+  cancel-in-progress: false
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm run build
+      - name: Require anonymous English release
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import json, re, pathlib
+          bad = re.compile(r'[\u3000-\u30ff\u3400-\u9fff\uac00-\ud7af\uf900-\ufaff\uff00-\uffef]|10[.]123[.]|[/](users|home|data|volumes)[/]|overlea[f]|clau[d]e|co[d]ex|gp[t][-_ ]?[456]|qw[e]n|universit[y] of|[.]edu\b|[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}', re.I)
+          for name in ('src', 'public', 'dist', 'index.html'):
+              path = pathlib.Path(name)
+              for f in (path.rglob('*') if path.is_dir() else [path]):
+                  if not f.is_file(): continue
+                  text = f.read_text()
+                  if f.suffix == '.json':
+                      text += json.dumps(json.loads(text), ensure_ascii=False, allow_nan=False)
+                  if bad.search(text): raise SystemExit('Release blocked in ' + str(f))
+          PY
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+  deploy:
+    runs-on: ubuntu-latest
+    needs: build
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy
+        id: deployment
+        uses: actions/deploy-pages@v4
